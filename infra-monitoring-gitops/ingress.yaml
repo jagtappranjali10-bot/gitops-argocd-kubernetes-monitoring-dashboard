@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+
+metadata:
+  name: monitoring-app
+  namespace: infra-app
+spec:
+  ingressClassName: nginx
+
+  rules:
+  - host: monitoring.qa.local
+
+    http:
+      paths:
+      - path: /
+
+        pathType: Prefix
+
+        backend:
+          service:
+            name: monitoring-app
+            port:
+              number: 80
