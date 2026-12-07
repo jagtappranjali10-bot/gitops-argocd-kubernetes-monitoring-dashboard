@@ -1,7 +1,6 @@
 **GitOps-Based Kubernetes Deployment using Gitea, Harbor & Argo CD**  
 
-## 1. Project Overview
-
+**1. Project Overview**  
 This project demonstrates a GitOps-based deployment workflow for a containerized Python Flask Infrastructure Monitoring Dashboard (**vm-dashboard**) using **Gitea**, **Harbor**, **Argo CD**, and **Kubernetes**.
 
 The primary objective is to automate application deployment and minimize manual Kubernetes deployment activities by using Git as the single source of truth.
@@ -10,11 +9,10 @@ The primary objective is to automate application deployment and minimize manual 
 - **Argo CD** (`https://argocd.qa.local`) continuously monitors the GitOps repository (`infra-monitoring-gitops`) to synchronize the desired application state with the Kubernetes cluster (`infra-app` namespace).
 Whenever Kubernetes manifest changes (such as updating the container image tag to `v4`) are committed and pushed to the GitOps repository, Argo CD detects the changes and synchronizes the cluster automatically when Auto Sync is enabled.
 
-## 2. Architecture Overview
-
+**2. Architecture Overview**  
 The project follows a GitOps architecture in which Git maintains the desired state of the application, and Argo CD ensures that the Kubernetes cluster matches that state.
 
-### Deployment Flow
+**Deployment Flow**  
 1. Application code (`app.py`, `Dockerfile`, `requirements.txt`, `.gitlab-ci.yml`) is maintained in the `monitoring-app` Gitea repository.
 2. The application container image is built using **Podman** or **Docker** (configured to run on port `8080`).
 3. The container image is tagged (e.g., `v4`) and pushed to the **Harbor** Container Registry (`monitoring-dashboard/monitoring-app`).
@@ -24,32 +22,31 @@ The project follows a GitOps architecture in which Git maintains the desired sta
 7. Argo CD detects changes and synchronizes Kubernetes resources in the `infra-app` namespace.
 8. **Kubernetes** performs the rolling update and serves the dashboard via Service and Ingress.
 
-## 3. Manual Kubernetes Deployment (Traditional Approach)
-
+**3. Manual Kubernetes Deployment (Traditional Approach)**  
 Before adopting GitOps, deployments can be performed manually against the cluster using `kubectl` (aliased as `k` in the terminal environment):
 
-# 1. Create the target namespace
+**1. Create the target namespace**  
 kubectl apply -f manifests/namespace.yaml
 
-# 2. Apply Service, Deployment, and Ingress manifests manually
+**2. Apply Service, Deployment, and Ingress manifests manually**  
 kubectl apply -f manifests/service.yaml
 kubectl apply -f manifests/deployment.yaml
 kubectl apply -f manifests/ingress.yaml
 
-# 3. Verify resources in the namespace
+**3. Verify resources in the namespace**  
 kubectl get all -n infra-app
 kubectl get ingress -n infra-app
 
 **Manual Image Update & Rollout**
-# Update container image directly on the deployment
+**Update container image directly on the deployment**  
 kubectl set image deployment/vm-dashboard \
   monitoring-app=harbor.qa.local/monitoring-dashboard/monitoring-app:v4 \
   -n infra-app
 
-# Monitor rolling update status
+**Monitor rolling update status**  
 kubectl rollout status deployment/vm-dashboard -n infra-app
 
-# Roll back if an issue occurs
+**Roll back if an issue occurs**  
 kubectl rollout undo deployment/vm-dashboard -n infra-app  
 
 **4. Technologies Used**  
@@ -89,31 +86,26 @@ Before implementing this project, ensure the following tools and components are 
 - Python and Flask for application development.  
 
 **7. Repository Structure**  
-gitops-argocd-kubernetes-monitoring-dashboard/  
-│
-├── application/  
-│   ├── app.py  
-│   ├── requirements.txt  
-│   └── Dockerfile  
-│
-├── manifests/  
-│   ├── namespace.yaml  
-│   ├── deployment.yaml  
-│   ├── service.yaml  
-│   └── ingress.yaml   
-│
-├── gitops-flow.png  
-│
-├── screenshots/  
-│   ├── argocd-dashboard.png 
-|   |── argocd-application.png
-│   ├── kubernetes-pods.png  
-│   ├── harbor-registry.png  
-│   └── application-dashboard.png
-|   ├── gitea-monitoring-app.png
-|   ├── gitea-infra-monitoring-gitops.png
-│
-└── README.md  
+gitops-argocd-kubernetes-monitoring-dashboard/
+├── monitoring-app/
+│   ├── app.py
+│   ├── requirements.txt
+│   └── Dockerfile
+├── monitoring-gitops/
+│   ├── namespace.yaml
+│   ├── deployment.yaml
+│   ├── service.yaml
+│   └── ingress.yaml
+├── gitops-flow.png
+├── screenshots/
+│   ├── argocd-dashboard.png
+│   ├── argocd-application.png
+│   ├── kubernetes-pods.png
+│   ├── harbor-registry.png
+│   ├── application-dashboard.png
+│   ├── gitea-monitoring-app.png
+│   └── gitea-infra-monitoring-gitops.png
+└── README.md 
 
 **8. Kubernetes Resources**  
 **Namespace:** Creates a separate namespace to isolate application resources from other workloads in the Kubernetes cluster. 
@@ -212,12 +204,12 @@ Here are the commands executed across the full workflow from code/image preparat
 - git clone [https://gitea.qa.local/PranjaliJ/monitoring-app.git](https://gitea.qa.local/PranjaliJ/monitoring-app.git)    
 - cd monitoring-app    
 
-# 2.Build image (using docker or podman)  
-- docker build -t harbor.qa.local/monitoring-dashboard/monitoring-app:v4 .  
-# Or with podman:  
+**2.Build image (using docker or podman)**    
+- docker build -t harbor.qa.local/monitoring-dashboard/monitoring-app:v4 .
+**Or with podman:**     
 - podman build -t harbor.qa.local/monitoring-dashboard/monitoring-app:v4 .  
 
-# 3.Log in to Harbor and push the image  
+**3.Log in to Harbor and push the image**    
 - podman login harbor.qa.local  
 - podman push harbor.qa.local/monitoring-dashboard/monitoring-app:v4  
  
@@ -226,21 +218,21 @@ Here are the commands executed across the full workflow from code/image preparat
 - git clone [https://gitea.qa.local/PranjaliJ/infra-monitoring-gitops.git](https://gitea.qa.local/PranjaliJ/infra-monitoring-gitops.git)  
 - cd infra-monitoring-gitops  
 
-# 2.Edit deployment.yaml (and other manifests like namespace.yaml, service.yaml, ingress.yaml)
-# to reference image tag v4  
+**2.Edit deployment.yaml (and other manifests like namespace.yaml, service.yaml, ingress.yaml)**  
+**to reference image tag v4**    
 - git status  
 - git add manifests/deployment.yaml  
 - git commit -m "Updated image to v4"  
 - git push origin main
 - 
 **Step 3: Verify Argo CD Sync & Kubernetes Pods**
-# 1.Check pods in the infra-app namespace  
+**1.Check pods in the infra-app namespace**    
 - k get po -n infra-app  
 
-# 2.Check deployment, service, and ingress in infra-app  
+**2.Check deployment, service, and ingress in infra-app**    
 - kubectl get deploy,svc,ingress -n infra-app  
 
-# 3.Watch rollout progress  
+**3.Watch rollout progress**    
 - kubectl rollout status deployment/vm-dashboard -n infra-app
    
 **14. Security Considerations**  
