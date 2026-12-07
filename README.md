@@ -86,26 +86,26 @@ Before implementing this project, ensure the following tools and components are 
 - Python and Flask for application development.  
 
 **7. Repository Structure**  
-gitops-argocd-kubernetes-monitoring-dashboard/
-├── monitoring-app/
-│   ├── app.py
-│   ├── requirements.txt
-│   └── Dockerfile
-├── monitoring-gitops/
-│   ├── namespace.yaml
-│   ├── deployment.yaml
-│   ├── service.yaml
-│   └── ingress.yaml
-├── gitops-flow.png
-├── screenshots/
-│   ├── argocd-dashboard.png
-│   ├── argocd-application.png
-│   ├── kubernetes-pods.png
-│   ├── harbor-registry.png
-│   ├── application-dashboard.png
-│   ├── gitea-monitoring-app.png
-│   └── gitea-infra-monitoring-gitops.png
-└── README.md 
+gitops-argocd-kubernetes-monitoring-dashboard/  
+├── monitoring-app/  
+│   ├── app.py  
+│   ├── requirements.txt  
+│   └── Dockerfile  
+├── monitoring-gitops/  
+│   ├── namespace.yaml  
+│   ├── deployment.yaml  
+│   ├── service.yaml  
+│   └── ingress.yaml  
+├── gitops-flow.png  
+├── screenshots/  
+│   ├── argocd-dashboard.png  
+│   ├── argocd-application.png  
+│   ├── kubernetes-pods.png  
+│   ├── harbor-registry.png  
+│   ├── application-dashboard.png  
+│   ├── gitea-monitoring-app.png  
+│   └── gitea-infra-monitoring-gitops.png  
+└── README.md   
 
 **8. Kubernetes Resources**  
 **Namespace:** Creates a separate namespace to isolate application resources from other workloads in the Kubernetes cluster. 
